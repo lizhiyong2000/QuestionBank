@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>题目预览</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --text: #232323;
+    --secondary: #77736c;
+    --faint: #a09b93;
+    --rule: rgba(0, 0, 0, 0.09);
+    --accent: #3a6b5a;
+    --accent-soft: rgba(58, 107, 90, 0.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --text: #e6e3dc;
+      --secondary: #9a958c;
+      --faint: #746f67;
+      --rule: rgba(255, 255, 255, 0.10);
+      --accent: #8fbfa9;
+      --accent-soft: rgba(143, 191, 169, 0.10);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--text);
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-wrap: break-word;
+  }
+  #content {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 22px 26px 40px;
+  }
+  .q-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 14px;
+    font-size: 11.5px;
+    color: var(--secondary);
+  }
+  .q-type {
+    color: var(--accent);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  .q-type::after {
+    content: "·";
+    color: var(--faint);
+    margin-left: 6px;
+    font-weight: 400;
+  }
+  .q-diff, .q-source {
+    color: var(--secondary);
+  }
+  .q-tag {
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    padding: 1px 7px;
+    color: var(--secondary);
+  }
+  .q-stem {
+    font-family: "Songti SC", "STSong", "SimSun", serif;
+    font-size: 16.5px;
+    line-height: 1.95;
+    white-space: pre-wrap;
+  }
+  .q-stem p { margin: 0 0 0.2em; }
+  .q-choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 4px 28px;
+    margin-top: 10px;
+    font-family: "Songti SC", "STSong", "SimSun", serif;
+    font-size: 15.5px;
+    line-height: 1.85;
+  }
+  .q-choice {
+    display: flex;
+    gap: 8px;
+    min-width: 0;
+  }
+  .q-choice-label {
+    flex: 0 0 1.5em;
+    font-family: -apple-system, "PingFang SC", sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--secondary);
+    padding-top: 1px;
+  }
+  .q-choice-body { flex: 1 1 auto; min-width: 0; }
+  .q-section {
+    margin-top: 18px;
+    padding-top: 12px;
+    border-top: 1px solid var(--rule);
+  }
+  .q-section-label {
+    display: inline-block;
+    margin-bottom: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+  }
+  .q-answer-body {
+    font-family: "Songti SC", "STSong", "SimSun", serif;
+    font-size: 15.5px;
+    line-height: 1.85;
+    white-space: pre-wrap;
+    font-weight: 600;
+  }
+  .q-solution-body {
+    font-family: "Songti SC", "STSong", "SimSun", serif;
+    font-size: 15.5px;
+    line-height: 1.9;
+    white-space: pre-wrap;
+    padding-left: 12px;
+    border-left: 2px solid var(--accent);
+    background: var(--accent-soft);
+    border-radius: 0 4px 4px 0;
+    padding-top: 6px;
+    padding-bottom: 6px;
+    padding-right: 10px;
+  }
+  .q-placeholder {
+    color: var(--faint);
+    font-family: -apple-system, "PingFang SC", sans-serif;
+    font-size: 14px;
+  }
+  .empty {
+    padding: 40px 10px;
+    text-align: center;
+    color: var(--faint);
+    font-size: 13px;
+    line-height: 1.8;
+  }
+  mjx-container { max-width: 100%; }
+  mjx-container[display="true"] { margin: 0.5em 0 !important; }
+</style>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  svg: { fontCache: 'local' },
+  options: { enableMenu: false },
+  startup: { typeset: false }
+};
+</script>
+<script src="tex-svg.js" id="MathJax-script"></script>
+</head>
+<body>
+<div id="content">
+  <div class="empty">在左侧输入题目内容，这里会实时显示 LaTeX 预览。</div>
+</div>
+<script>
+(function () {
+  var pending = null;
+  var retryTimer = null;
+
+  function typeset(el) {
+    if (window.MathJax && MathJax.typesetPromise) {
+      MathJax.typesetPromise([el]).catch(function () {});
+      return true;
+    }
+    return false;
+  }
+
+  window.setContent = function (html) {
+    var el = document.getElementById('content');
+    if (!el) return;
+    el.innerHTML = html;
+    pending = html;
+    if (typeset(el)) {
+      pending = null;
+      if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
+    } else if (!retryTimer) {
+      retryTimer = setInterval(function () {
+        if (pending && window.MathJax && MathJax.typesetPromise) {
+          clearInterval(retryTimer);
+          retryTimer = null;
+          var content = document.getElementById('content');
+          if (content) {
+            content.innerHTML = pending;
+            typeset(content);
+            pending = null;
+          }
+        }
+      }, 120);
+    }
+  };
+})();
+</script>
+</body>
+</html>

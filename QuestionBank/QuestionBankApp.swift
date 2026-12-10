@@ -12,7 +12,8 @@ import SwiftData
 struct QuestionBankApp: App {
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([
-            Item.self,
+            Bank.self,
+            Question.self,
         ])
         let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
 
@@ -28,5 +29,22 @@ struct QuestionBankApp: App {
             ContentView()
         }
         .modelContainer(sharedModelContainer)
+        .defaultSize(width: 1280, height: 820)
+        .commands {
+            CommandGroup(replacing: .newItem) {
+                Button("新建题目") {
+                    NotificationCenter.default.post(name: .newQuestionRequested, object: nil)
+                }
+                .keyboardShortcut("n", modifiers: .command)
+            }
+        }
+
+        Settings {
+            SettingsView()
+        }
     }
+}
+
+extension Notification.Name {
+    static let newQuestionRequested = Notification.Name("QuestionBank.newQuestionRequested")
 }
